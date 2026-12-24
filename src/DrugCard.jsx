@@ -1,6 +1,6 @@
 import DoseCard from "./DoseCard.jsx";
 import { dailyPattern } from "./schedule.js";
-import { addedLabel, formatTime, formatWhen } from "./format.js";
+import { addedLabel, amountText, formatTime, formatWhen } from "./format.js";
 
 // One box per drug: its details on top, its doses underneath
 export default function DrugCard({ drug, doses, next, now, onMark }) {
@@ -9,6 +9,7 @@ export default function DrugCard({ drug, doses, next, now, onMark }) {
   const taken = todays.filter((dose) => dose.state === "taken").length;
   const percent = todays.length === 0 ? 0 : Math.round((taken / todays.length) * 100);
   const days = Number(drug.durationDays);
+  const amount = amountText(drug);
 
   return (
     <div className="mb-4 rounded-2xl border-l-4 border-teal bg-white p-4 shadow-sm">
@@ -16,6 +17,11 @@ export default function DrugCard({ drug, doses, next, now, onMark }) {
         <div>
           <h3 className="text-lg font-bold text-slate">{drug.name}</h3>
           <p className="text-sm text-slate">{drug.dosage}</p>
+          {drug.forName && (
+            <p className="mt-1 inline-block rounded-full bg-mint px-3 py-1 text-xs font-semibold text-slate">
+              For {drug.forName}
+            </p>
+          )}
         </div>
         {todays.length > 0 && (
           <p className="text-sm font-semibold text-teal">
@@ -28,6 +34,10 @@ export default function DrugCard({ drug, doses, next, now, onMark }) {
         <div className="mt-2 h-2 rounded-full bg-mint">
           <div className="h-2 rounded-full bg-teal" style={{ width: `${percent}%` }} />
         </div>
+      )}
+
+      {drug.instructions && (
+        <p className="mt-2 text-sm font-semibold text-slate">{drug.instructions}</p>
       )}
 
       <p className="mt-2 text-xs text-gray-500">Added {addedLabel(drug)}</p>
@@ -49,6 +59,7 @@ export default function DrugCard({ drug, doses, next, now, onMark }) {
             key={`${dose.date}-${dose.scheduledTime}`}
             dose={dose}
             now={now}
+            amountText={amount}
             onMark={onMark}
           />
         ))

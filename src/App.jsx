@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 
 import { getDrugs, getDoseLogs, markDose } from "./db";
+import { DISCLAIMER } from "./format.js";
 
 import AddDrugForm from "./AddDrugForm";
 import TodaySchedule from "./TodaySchedule";
@@ -155,6 +156,10 @@ export default function App() {
         )}
 
       </main>
+
+      <footer className="mx-auto mt-8 max-w-3xl text-center text-xs text-slate">
+        {DISCLAIMER}
+      </footer>
     </div>
   );
 }

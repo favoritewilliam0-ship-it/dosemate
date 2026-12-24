@@ -61,11 +61,12 @@ function percentOf(taken, due) {
 }
 
 function emptyCounts() {
-  return { due: 0, taken: 0, onTime: 0, late: 0, missed: 0, notLogged: 0, pending: 0 };
+  return { due: 0, taken: 0, onTime: 0, late: 0, missed: 0, notLogged: 0, pending: 0, fixable: 0 };
 }
 
-function count(counts, state, entry) {
+function count(counts, state, entry, dose, now) {
   counts.due++;
+  if (state === "notlogged" && canLogLate(dose, state, now)) counts.fixable++;
   if (state === "taken") {
     counts.taken++;
     if (entry?.late) counts.late++;
@@ -83,6 +84,7 @@ function count(counts, state, entry) {
 // A dose logged late still counts as taken. Missed, not logged and pending
 // doses count as not taken. Every dose is counted on its own, so two drugs
 // due at the same time are two doses. perDrug has the same numbers per drug.
+// fixable is how many not-logged doses can still be recorded with "I took this earlier".
 export function adherenceStats(drugs, logs, now = new Date()) {
   const latest = latestLogs(logs);
   const total = emptyCounts();
@@ -91,7 +93,7 @@ export function adherenceStats(drugs, logs, now = new Date()) {
     const counts = emptyCounts();
     for (const dose of dosesUpTo(drug, now)) {
       const entry = latest[doseKey(dose)];
-      count(counts, doseState(dose, entry, now), entry);
+      count(counts, doseState(dose, entry, now), entry, dose, now);
     }
     perDrug[drug.id] = { ...counts, percent: percentOf(counts.taken, counts.due) };
     for (const key of Object.keys(total)) total[key] += counts[key];

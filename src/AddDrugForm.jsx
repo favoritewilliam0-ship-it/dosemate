@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { addDrug } from "./db";
 import { dailyPattern, dateKey, planDoses, timeKey } from "./schedule.js";
+import { AMOUNT_UNITS } from "./format.js";
 
 // The current time rounded up to the next 5 minutes, as HH:MM
 function nextFiveMinutes() {
@@ -22,8 +23,12 @@ function evenTimes(first, n) {
 }
 
 export default function AddDrugForm({ onDrugAdded }) {
+  const [forName, setForName] = useState("");
   const [name, setName] = useState("");
   const [dosage, setDosage] = useState("");
+  const [amount, setAmount] = useState("");
+  const [unit, setUnit] = useState("tablet");
+  const [instructions, setInstructions] = useState("");
   const [times, setTimes] = useState(1);
   const [doseTimes, setDoseTimes] = useState(() => [nextFiveMinutes()]);
   const [duration, setDuration] = useState(1);
@@ -46,6 +51,11 @@ export default function AddDrugForm({ onDrugAdded }) {
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
+
+    if (!(Number(amount) > 0)) {
+      setError("Enter how much to take each time, for example 2 tablets.");
+      return;
+    }
 
     if (new Set(doseTimes).size !== doseTimes.length) {
       setError("Each dose needs a different time.");
@@ -75,10 +85,18 @@ export default function AddDrugForm({ onDrugAdded }) {
         doseTimes: drug.doseTimes,
         durationDays: drug.durationDays,
         startDate,
+        amountValue: Number(amount),
+        amountUnit: unit,
+        instructions: instructions.trim(),
+        forName: forName.trim(),
       });
 
+      setForName("");
       setName("");
       setDosage("");
+      setAmount("");
+      setUnit("tablet");
+      setInstructions("");
       setTimes(1);
       setDoseTimes([nextFiveMinutes()]);
       setDuration(1);
@@ -103,6 +121,14 @@ export default function AddDrugForm({ onDrugAdded }) {
 
       <input
         className="mb-3 w-full rounded-lg border p-3"
+        placeholder="Who is it for? (optional, e.g. Mum)"
+        maxLength={40}
+        value={forName}
+        onChange={(e) => setForName(e.target.value)}
+      />
+
+      <input
+        className="mb-3 w-full rounded-lg border p-3"
         placeholder="Drug name"
         value={name}
         onChange={(e) => setName(e.target.value)}
@@ -115,6 +141,44 @@ export default function AddDrugForm({ onDrugAdded }) {
         value={dosage}
         onChange={(e) => setDosage(e.target.value)}
         required
+      />
+
+      <label className="mb-2 block text-slate" htmlFor="amount">
+        How much to take each time
+      </label>
+      <div className="mb-3 flex gap-3">
+        <input
+          id="amount"
+          type="number"
+          min="0.01"
+          step="any"
+          placeholder="e.g. 2"
+          className="w-full rounded-lg border p-3"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+          required
+        />
+        <select
+          id="unit"
+          aria-label="Unit"
+          className="rounded-lg border bg-white p-3"
+          value={unit}
+          onChange={(e) => setUnit(e.target.value)}
+        >
+          {AMOUNT_UNITS.map((u) => (
+            <option key={u} value={u}>
+              {u}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <input
+        className="mb-3 w-full rounded-lg border p-3"
+        placeholder="Instructions (optional, e.g. after food)"
+        maxLength={100}
+        value={instructions}
+        onChange={(e) => setInstructions(e.target.value)}
       />
 
       <label className="mb-2 block text-slate">Times per day</label>

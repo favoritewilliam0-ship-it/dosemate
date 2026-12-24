@@ -31,6 +31,37 @@ export function formatWhen(ms, now = new Date()) {
   return formatDateTime(ms);
 }
 
+// Shown at the bottom of the app
+export const DISCLAIMER =
+  "DoseMate is a reminder tool. Always follow your doctor's or pharmacist's instructions.";
+
+// Units a drug can be measured in, as shown in the form
+export const AMOUNT_UNITS = [
+  "tablet",
+  "capsule",
+  "mL",
+  "teaspoon",
+  "tablespoon",
+  "drop",
+  "puff",
+  "sachet",
+  "injection",
+];
+
+// (2, "tablet") -> "2 tablets", (5, "mL") -> "5 mL", (0.5, "tablet") -> "0.5 tablet"
+export function formatAmount(value, unit) {
+  const n = Number(value);
+  if (!(n > 0) || !unit) return "";
+  const word = unit === "mL" || n <= 1 ? unit : `${unit}s`;
+  return `${n} ${word}`;
+}
+
+// How much of a drug to take each time, for example "2 tablets" (empty for older drugs)
+export function amountText(drug) {
+  if (!drug) return "";
+  return formatAmount(drug.amountValue, drug.amountUnit);
+}
+
 // When a drug was added, for example "Thu 17 Dec, 3:12 pm"
 export function addedLabel(drug) {
   const created = drug.createdAt?.toMillis ? drug.createdAt.toMillis() : null;

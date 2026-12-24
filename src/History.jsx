@@ -50,7 +50,7 @@ function AdherenceBadge({ stats }) {
             {taken} of {due} doses taken
           </p>
           <p className="mt-1 text-xs">{breakdown(stats)}</p>
-          {stats.notLogged > 0 && (
+          {stats.fixable > 0 && (
             <p className="mt-2 text-xs">
               Forgot to log a dose you took? Add it from the Today tab within 24 hours.
             </p>
@@ -88,6 +88,11 @@ function DrugHistory({ drug, rows, stats, now }) {
         <div>
           <h3 className="text-lg font-bold text-slate">{drug.name}</h3>
           <p className="text-sm text-slate">{drug.dosage}</p>
+          {drug.forName && (
+            <p className="mt-1 inline-block rounded-full bg-mint px-3 py-1 text-xs font-semibold text-slate">
+              For {drug.forName}
+            </p>
+          )}
         </div>
         <p className="text-right text-sm font-semibold text-teal">
           {stats.percent === null ? "—" : `${stats.percent}%`}

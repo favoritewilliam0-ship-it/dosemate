@@ -94,7 +94,8 @@ function LateLogPanel({ dose, now, busy, onSave, onCancel }) {
 }
 
 // One dose of one drug. `dose.state` says what can be done with it.
-export default function DoseCard({ dose, now, onMark }) {
+// `amountText` is how much to take, for example "2 tablets".
+export default function DoseCard({ dose, now, amountText, onMark }) {
   const [picking, setPicking] = useState(false);
   const [logging, setLogging] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -125,6 +126,9 @@ export default function DoseCard({ dose, now, onMark }) {
       <div className="flex items-center justify-between gap-2">
         <div>
           <p className="font-semibold text-slate">{formatTime(dose.scheduledTime)}</p>
+          {amountText && (
+            <p className="text-sm font-semibold text-teal">Take {amountText}</p>
+          )}
           {dose.date !== dateKey(now) && (
             <p className="text-xs text-gray-500">{formatDate(dose.date)}</p>
           )}
