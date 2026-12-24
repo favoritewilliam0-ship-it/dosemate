@@ -37,3 +37,17 @@ export function addedLabel(drug) {
   if (created) return formatDateTime(created);
   return drug.startDate ? formatDate(drug.startDate) : "";
 }
+
+// A moment (milliseconds) -> "2026-12-17T20:15", the value of a datetime-local input
+export function toLocalInput(ms) {
+  const date = new Date(ms);
+  return `${dateKey(date)}T${timeKey(date)}`;
+}
+
+// "2026-12-17T20:15" -> milliseconds, or NaN if it is empty or not a real time
+export function fromLocalInput(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value || "");
+  if (!match) return NaN;
+  const [y, mo, d, h, mi] = match.slice(1).map(Number);
+  return new Date(y, mo - 1, d, h, mi).getTime();
+}

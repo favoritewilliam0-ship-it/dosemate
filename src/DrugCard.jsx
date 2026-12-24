@@ -4,8 +4,10 @@ import { addedLabel, formatTime, formatWhen } from "./format.js";
 
 // One box per drug: its details on top, its doses underneath
 export default function DrugCard({ drug, doses, next, now, onMark }) {
-  const taken = doses.filter((dose) => dose.state === "taken").length;
-  const percent = doses.length === 0 ? 0 : Math.round((taken / doses.length) * 100);
+  // Doses from an earlier day that still need a log are listed, but today's progress ignores them
+  const todays = doses.filter((dose) => !dose.earlier);
+  const taken = todays.filter((dose) => dose.state === "taken").length;
+  const percent = todays.length === 0 ? 0 : Math.round((taken / todays.length) * 100);
   const days = Number(drug.durationDays);
 
   return (
@@ -15,14 +17,14 @@ export default function DrugCard({ drug, doses, next, now, onMark }) {
           <h3 className="text-lg font-bold text-slate">{drug.name}</h3>
           <p className="text-sm text-slate">{drug.dosage}</p>
         </div>
-        {doses.length > 0 && (
+        {todays.length > 0 && (
           <p className="text-sm font-semibold text-teal">
-            {taken} of {doses.length} taken
+            {taken} of {todays.length} taken
           </p>
         )}
       </div>
 
-      {doses.length > 0 && (
+      {todays.length > 0 && (
         <div className="mt-2 h-2 rounded-full bg-mint">
           <div className="h-2 rounded-full bg-teal" style={{ width: `${percent}%` }} />
         </div>

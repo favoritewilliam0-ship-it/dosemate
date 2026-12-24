@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { todaysDoses, nextDose, doseKey } from "./schedule.js";
+import { todaysDoses, recentDoses, nextDose, doseKey } from "./schedule.js";
 import { latestLogs, doseState } from "./adherence.js";
 import useNow from "./useNow.js";
 import DrugCard from "./DrugCard.jsx";
@@ -10,14 +10,26 @@ export default function TodaySchedule({ drugs, doseLogs, onMark }) {
   // One card per drug that has doses today or doses still to come
   const cards = useMemo(() => {
     const latest = latestLogs(doseLogs);
-    const doses = todaysDoses(drugs, now).map((dose) => {
+    const withState = (dose, extra = {}) => {
       const entry = latest[doseKey(dose)];
       return {
         ...dose,
         state: doseState(dose, entry, now),
         snoozeUntil: entry?.snoozeUntil ?? null,
+        late: entry?.late ?? false,
+        takenAt: entry?.takenAt ?? null,
+        ...extra,
       };
-    });
+    };
+
+    const doses = [
+      // Doses from an earlier day that were never logged can still be recorded.
+      // Ones just recorded late stay in the list so the user sees they were saved.
+      ...recentDoses(drugs, now)
+        .map((dose) => withState(dose, { earlier: true }))
+        .filter((dose) => dose.state === "notlogged" || (dose.state === "taken" && dose.late)),
+      ...todaysDoses(drugs, now).map((dose) => withState(dose)),
+    ];
 
     return drugs
       .map((drug) => ({

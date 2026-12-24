@@ -37,11 +37,12 @@ export default function App() {
     loadData();
   }, [loadData]);
 
-  async function handleMarkDose(dose, status, snoozeMinutes) {
+  // options: { snoozeMinutes } for a snooze, { takenAt } for "I took this earlier"
+  async function handleMarkDose(dose, status, options = {}) {
     try {
       await markDose(dose.drugId, dose.scheduledTime, status, dose.drugName, {
         date: dose.date,
-        snoozeMinutes,
+        ...options,
       });
 
       await loadData();

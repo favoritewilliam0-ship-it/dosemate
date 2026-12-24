@@ -43,12 +43,20 @@ export async function getDoseLogs() {
 
 // options.date is the date of the dose itself (it can differ from today when
 // a late dose is taken after midnight). options.snoozeMinutes is how long
-// a snooze lasts.
+// a snooze lasts. options.takenAt (milliseconds) is the time the user says
+// they took the dose, used when it is logged afterwards with "I took this
+// earlier"; such a log is saved with late: true.
 export async function markDose(drugId, scheduledTime, status, drugName = "", options = {}) {
   if (!STATUSES.includes(status)) {
     throw new Error("Invalid dose status");
   }
-  const { date = todayKey(), snoozeMinutes } = options;
+  const { date = todayKey(), snoozeMinutes, takenAt } = options;
+  if (takenAt !== undefined) {
+    if (status !== "taken") throw new Error("A time taken only goes with a taken dose");
+    if (!Number.isFinite(takenAt) || takenAt > Date.now() + 60 * 1000) {
+      throw new Error("The time you took the dose can't be in the future");
+    }
+  }
   const user = await ensureSignedIn();
 
   return addDoc(collection(db, "doseLogs"), {
@@ -61,6 +69,7 @@ export async function markDose(drugId, scheduledTime, status, drugName = "", opt
     ...(status === "snoozed" && snoozeMinutes
       ? { snoozeUntil: Date.now() + Number(snoozeMinutes) * 60 * 1000 }
       : {}),
+    ...(takenAt !== undefined ? { takenAt: Math.round(takenAt), late: true } : {}),
     loggedAt: serverTimestamp(),
   });
 }

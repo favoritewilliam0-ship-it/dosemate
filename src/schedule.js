@@ -1,3 +1,7 @@
+// A dose that was not logged in time can still be logged for 24 hours
+// after its window closed (see "I took this earlier")
+export const LATE_LOG_MS = 24 * 60 * 60 * 1000;
+
 // Local date as YYYY-MM-DD
 export function dateKey(date = new Date()) {
   const m = String(date.getMonth() + 1).padStart(2, "0");
@@ -111,6 +115,17 @@ export function todaysDoses(drugs, now = new Date()) {
   return drugs
     .flatMap((drug) => planDoses(drug))
     .filter((dose) => dose.date === today || (dose.dueAt <= t && t < dose.endAt))
+    .sort((a, b) => a.dueAt - b.dueAt);
+}
+
+// Doses from an earlier day whose window has closed, but not more than
+// LATE_LOG_MS ago. The Today tab shows the ones that still need a log.
+export function recentDoses(drugs, now = new Date()) {
+  const today = dateKey(now);
+  const t = now.getTime();
+  return drugs
+    .flatMap((drug) => planDoses(drug))
+    .filter((dose) => dose.date !== today && dose.endAt <= t && t < dose.endAt + LATE_LOG_MS)
     .sort((a, b) => a.dueAt - b.dueAt);
 }
 

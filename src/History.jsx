@@ -1,24 +1,43 @@
 import { useEffect, useMemo, useState } from "react";
 import { getDrugs, getDoseLogs } from "./db.js";
 import { adherenceStats, doseHistory } from "./adherence.js";
-import { addedLabel, formatDate, formatTime } from "./format.js";
+import { addedLabel, formatDate, formatTime, formatWhen } from "./format.js";
 import useNow from "./useNow.js";
 
 const STATUS_STYLES = {
   taken: "bg-teal text-white",
+  late: "border border-teal bg-white text-teal",
   missed: "bg-orange text-slate",
+  notlogged: "bg-gray-200 text-slate",
   snoozed: "bg-mint text-slate",
   due: "border border-orange bg-white text-slate",
 };
 
 const STATUS_LABELS = {
   taken: "Taken",
+  late: "Taken late",
   missed: "Missed",
+  notlogged: "Not logged",
   snoozed: "Snoozed",
   due: "Pending",
 };
 
-function AdherenceBadge({ percent, taken, due }) {
+// "8 on time, 1 late, 2 not logged" (only the parts that are not zero)
+function breakdown(stats) {
+  return [
+    [stats.onTime, "on time"],
+    [stats.late, "taken late"],
+    [stats.missed, "missed"],
+    [stats.notLogged, "not logged"],
+    [stats.pending, "pending"],
+  ]
+    .filter(([n]) => n > 0)
+    .map(([n, label]) => `${n} ${label}`)
+    .join(", ");
+}
+
+function AdherenceBadge({ stats }) {
+  const { percent, taken, due } = stats;
   return (
     <div className="mb-4 rounded-2xl bg-teal p-6 text-center text-white shadow">
       <p className="text-sm">Overall adherence</p>
@@ -26,31 +45,43 @@ function AdherenceBadge({ percent, taken, due }) {
         {percent === null ? "No doses due yet" : `${percent}%`}
       </p>
       {percent !== null && (
-        <p className="text-sm">
-          {taken} of {due} doses taken
-        </p>
+        <>
+          <p className="text-sm">
+            {taken} of {due} doses taken
+          </p>
+          <p className="mt-1 text-xs">{breakdown(stats)}</p>
+          {stats.notLogged > 0 && (
+            <p className="mt-2 text-xs">
+              Forgot to log a dose you took? Add it from the Today tab within 24 hours.
+            </p>
+          )}
+        </>
       )}
     </div>
   );
 }
 
-function HistoryRow({ dose }) {
+function HistoryRow({ dose, now }) {
+  const key = dose.status === "taken" && dose.late ? "late" : dose.status;
   return (
     <div className="flex items-center justify-between border-t border-gray-100 py-2 first:border-t-0">
-      <p className="text-sm text-slate">
-        {formatDate(dose.date)}, {formatTime(dose.scheduledTime)}
-      </p>
-      <span
-        className={`rounded-full px-3 py-1 text-sm font-semibold ${STATUS_STYLES[dose.status]}`}
-      >
-        {STATUS_LABELS[dose.status]}
+      <div>
+        <p className="text-sm text-slate">
+          {formatDate(dose.date)}, {formatTime(dose.scheduledTime)}
+        </p>
+        {key === "late" && dose.takenAt && (
+          <p className="text-xs text-gray-500">Took it at {formatWhen(dose.takenAt, now)}</p>
+        )}
+      </div>
+      <span className={`rounded-full px-3 py-1 text-sm font-semibold ${STATUS_STYLES[key]}`}>
+        {STATUS_LABELS[key]}
       </span>
     </div>
   );
 }
 
 // One box per drug with its own adherence and its doses, newest first
-function DrugHistory({ drug, rows, stats }) {
+function DrugHistory({ drug, rows, stats, now }) {
   return (
     <div className="mb-4 rounded-2xl border-l-4 border-teal bg-white p-4 shadow-sm">
       <div className="flex items-start justify-between gap-2">
@@ -73,10 +104,11 @@ function DrugHistory({ drug, rows, stats }) {
         />
       </div>
 
-      <p className="mb-2 mt-2 text-xs text-gray-500">Added {addedLabel(drug)}</p>
+      <p className="mt-2 text-xs text-gray-500">Added {addedLabel(drug)}</p>
+      {stats.due > 0 && <p className="mb-2 text-xs text-gray-500">{breakdown(stats)}</p>}
 
       {rows.map((dose) => (
-        <HistoryRow key={`${dose.date}-${dose.scheduledTime}`} dose={dose} />
+        <HistoryRow key={`${dose.date}-${dose.scheduledTime}`} dose={dose} now={now} />
       ))}
     </div>
   );
@@ -135,7 +167,7 @@ export default function History({ refreshKey = 0 }) {
       {error && <p className="mb-3 text-red-600">Error: {error}</p>}
       {!loading && !error && (
         <>
-          <AdherenceBadge percent={stats.percent} taken={stats.taken} due={stats.due} />
+          <AdherenceBadge stats={stats} />
           {sections.length === 0 && <p className="text-slate">No doses to show yet.</p>}
           {sections.map((section) => (
             <DrugHistory
@@ -143,6 +175,7 @@ export default function History({ refreshKey = 0 }) {
               drug={section.drug}
               rows={section.rows}
               stats={section.stats}
+              now={now}
             />
           ))}
         </>
