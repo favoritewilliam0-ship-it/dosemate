@@ -1,6 +1,7 @@
 import DoseCard from "./DoseCard.jsx";
 import { dailyPattern } from "./schedule.js";
 import { addedLabel, amountText, formatTime, formatWhen } from "./format.js";
+import { categoryMessage } from "./messages.js";
 
 // One box per drug: its details on top, its doses underneath
 export default function DrugCard({ drug, doses, next, now, onMark }) {
@@ -10,6 +11,7 @@ export default function DrugCard({ drug, doses, next, now, onMark }) {
   const percent = todays.length === 0 ? 0 : Math.round((taken / todays.length) * 100);
   const days = Number(drug.durationDays);
   const amount = amountText(drug);
+  const why = categoryMessage(drug);
 
   return (
     <div className="mb-4 rounded-2xl border-l-4 border-teal bg-white p-4 shadow-sm">
@@ -38,6 +40,13 @@ export default function DrugCard({ drug, doses, next, now, onMark }) {
 
       {drug.instructions && (
         <p className="mt-2 text-sm font-semibold text-slate">{drug.instructions}</p>
+      )}
+
+      {why && (
+        <details className="mt-2 text-sm text-slate">
+          <summary className="cursor-pointer font-semibold text-teal">Why this matters</summary>
+          <p className="mt-1">{why}</p>
+        </details>
       )}
 
       <p className="mt-2 text-xs text-gray-500">Added {addedLabel(drug)}</p>

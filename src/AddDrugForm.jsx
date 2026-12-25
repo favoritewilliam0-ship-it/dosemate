@@ -2,6 +2,7 @@ import { useState } from "react";
 import { addDrug } from "./db";
 import { dailyPattern, dateKey, planDoses, timeKey } from "./schedule.js";
 import { AMOUNT_UNITS } from "./format.js";
+import { CATEGORIES } from "./messages.js";
 
 // The current time rounded up to the next 5 minutes, as HH:MM
 function nextFiveMinutes() {
@@ -29,6 +30,7 @@ export default function AddDrugForm({ onDrugAdded }) {
   const [amount, setAmount] = useState("");
   const [unit, setUnit] = useState("tablet");
   const [instructions, setInstructions] = useState("");
+  const [category, setCategory] = useState("");
   const [times, setTimes] = useState(1);
   const [doseTimes, setDoseTimes] = useState(() => [nextFiveMinutes()]);
   const [duration, setDuration] = useState(1);
@@ -89,6 +91,7 @@ export default function AddDrugForm({ onDrugAdded }) {
         amountUnit: unit,
         instructions: instructions.trim(),
         forName: forName.trim(),
+        category,
       });
 
       setForName("");
@@ -97,6 +100,7 @@ export default function AddDrugForm({ onDrugAdded }) {
       setAmount("");
       setUnit("tablet");
       setInstructions("");
+      setCategory("");
       setTimes(1);
       setDoseTimes([nextFiveMinutes()]);
       setDuration(1);
@@ -180,6 +184,22 @@ export default function AddDrugForm({ onDrugAdded }) {
         value={instructions}
         onChange={(e) => setInstructions(e.target.value)}
       />
+
+      <label className="mb-2 block text-slate" htmlFor="category">
+        What is this medicine for? (optional)
+      </label>
+      <select
+        id="category"
+        className="mb-3 w-full rounded-lg border bg-white p-3"
+        value={category}
+        onChange={(e) => setCategory(e.target.value)}
+      >
+        {CATEGORIES.map((c) => (
+          <option key={c.value} value={c.value}>
+            {c.label}
+          </option>
+        ))}
+      </select>
 
       <label className="mb-2 block text-slate">Times per day</label>
       <input
