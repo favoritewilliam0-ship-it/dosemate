@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { remindersDue } from "./reminders.js";
 import { latestLogs, doseState } from "./adherence.js";
 import { doseKey } from "./schedule.js";
-import { amountText, formatTime } from "./format.js";
+import { APP_NAME, amountText, formatTime } from "./format.js";
 
 const CHECK_EVERY_MS = 30 * 1000;
 
@@ -77,7 +77,7 @@ export default function Reminders({ drugs, doseLogs }) {
           kind === "snooze"
             ? `Snooze over: take ${what} now (${time} dose)`
             : `Time to take ${what} (${time})`;
-        showSystemNotification("DoseMate reminder", message);
+        showSystemNotification(`${APP_NAME} reminder`, message);
         setBanners((prev) => [...prev, { id: key, message, dose }]);
       }
       removeFinishedBanners(currentLogs);

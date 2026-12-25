@@ -1,12 +1,20 @@
 import { useState, useEffect, useCallback } from "react";
 
 import { getDrugs, getDoseLogs, markDose } from "./db";
-import { DISCLAIMER } from "./format.js";
+import { APP_NAME, DISCLAIMER } from "./format.js";
 
 import AddDrugForm from "./AddDrugForm";
 import TodaySchedule from "./TodaySchedule";
 import History from "./History";
 import Reminders from "./DoseReminders";
+import Settings from "./Settings";
+
+const TABS = [
+  { id: "today", label: "Today" },
+  { id: "add", label: "Add Drug" },
+  { id: "history", label: "History" },
+  { id: "settings", label: "Settings" },
+];
 
 export default function App() {
   const [drugs, setDrugs] = useState([]);
@@ -65,7 +73,7 @@ export default function App() {
       {/* Header */}
       <header className="mx-auto mb-6 max-w-3xl">
         <h1 className="text-3xl font-bold text-teal">
-          DoseMate
+          {APP_NAME}
         </h1>
 
         <p className="text-slate">
@@ -87,40 +95,20 @@ export default function App() {
 
         {/* Navigation tabs */}
         <div className="mb-6 flex flex-wrap gap-2">
-
-          <button
-            onClick={() => setActiveTab("today")}
-            className={`rounded-lg px-5 py-3 font-semibold ${
-              activeTab === "today"
-                ? "bg-teal text-white"
-                : "bg-white text-slate"
-            }`}
-          >
-            Today
-          </button>
-
-          <button
-            onClick={() => setActiveTab("add")}
-            className={`rounded-lg px-5 py-3 font-semibold ${
-              activeTab === "add"
-                ? "bg-teal text-white"
-                : "bg-white text-slate"
-            }`}
-          >
-            Add Drug
-          </button>
-
-          <button
-            onClick={() => setActiveTab("history")}
-            className={`rounded-lg px-5 py-3 font-semibold ${
-              activeTab === "history"
-                ? "bg-teal text-white"
-                : "bg-white text-slate"
-            }`}
-          >
-            History
-          </button>
-
+          {TABS.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              aria-current={activeTab === tab.id ? "page" : undefined}
+              className={`min-w-[4.5rem] flex-1 rounded-lg px-2 py-3 text-center text-sm font-semibold whitespace-nowrap ${
+                activeTab === tab.id
+                  ? "bg-teal text-white"
+                  : "bg-white text-slate"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
 
         {/* Loading state */}
@@ -150,6 +138,11 @@ export default function App() {
             {/* History tab */}
             {activeTab === "history" && (
               <History />
+            )}
+
+            {/* Settings tab */}
+            {activeTab === "settings" && (
+              <Settings />
             )}
           </>
 

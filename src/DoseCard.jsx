@@ -33,7 +33,7 @@ function StateChip({ dose, now }) {
       </span>
     );
   }
-  return <span className={`${base} bg-gray-100 text-gray-500`}>Upcoming</span>;
+  return <span className={`${base} bg-gray-100 text-gray-600`}>Upcoming</span>;
 }
 
 // Asks when the user took a dose that was never logged

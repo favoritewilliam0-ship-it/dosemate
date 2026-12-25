@@ -1,9 +1,77 @@
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap");
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* One clear, easy-to-read font (Atkinson Hyperlegible) instead of the phone's own font */
 body {
   margin: 0;
   background: #F8FAFC;
-  font-family: Arial, sans-serif;
+  font-family: "Atkinson Hyperlegible", Arial, sans-serif;
+}
+
+/* Text size, from Settings. Everything is sized in rem, so it all grows together. */
+html[data-text-size="large"] {
+  font-size: 112.5%;
+}
+html[data-text-size="xlarge"] {
+  font-size: 125%;
+}
+
+/* Dark theme, from Settings */
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+:where(html[data-theme="dark"]) *,
+:where(html[data-theme="dark"]) ::before,
+:where(html[data-theme="dark"]) ::after {
+  border-color: #334155;
+}
+html[data-theme="dark"] body,
+html[data-theme="dark"] .bg-offwhite {
+  background-color: #0B1220;
+}
+html[data-theme="dark"] .bg-white {
+  background-color: #131E31;
+}
+html[data-theme="dark"] .bg-mint {
+  background-color: #134E4A;
+}
+html[data-theme="dark"] .bg-gray-100 {
+  background-color: #1E293B;
+}
+html[data-theme="dark"] .bg-gray-200 {
+  background-color: #334155;
+}
+html[data-theme="dark"] .bg-red-100 {
+  background-color: #3F1D1D;
+}
+html[data-theme="dark"] .text-slate {
+  color: #E2E8F0;
+}
+html[data-theme="dark"] .text-gray-500 {
+  color: #94A3B8;
+}
+html[data-theme="dark"] .text-gray-600 {
+  color: #CBD5E1;
+}
+html[data-theme="dark"] .text-teal {
+  color: #2DD4BF;
+}
+html[data-theme="dark"] .text-red-600 {
+  color: #F87171;
+}
+html[data-theme="dark"] .text-red-700 {
+  color: #FCA5A5;
+}
+html[data-theme="dark"] .border-gray-100 {
+  border-color: #1E293B;
+}
+html[data-theme="dark"] .border-gray-300 {
+  border-color: #475569;
+}
+/* Dark text on orange stays easy to read (this rule comes after .text-slate on purpose) */
+html[data-theme="dark"] .bg-orange {
+  color: #0F172A;
 }

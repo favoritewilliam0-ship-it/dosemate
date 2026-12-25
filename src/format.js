@@ -31,9 +31,11 @@ export function formatWhen(ms, now = new Date()) {
   return formatDateTime(ms);
 }
 
+// The app's name, in one place so it can be changed in one line
+export const APP_NAME = "DoseMate";
+
 // Shown at the bottom of the app
-export const DISCLAIMER =
-  "DoseMate is a reminder tool. Always follow your doctor's or pharmacist's instructions.";
+export const DISCLAIMER = `${APP_NAME} is a reminder tool. Always follow your doctor's or pharmacist's instructions.`;
 
 // Units a drug can be measured in, as shown in the form
 export const AMOUNT_UNITS = [
