@@ -3,6 +3,7 @@ import { addDrug } from "./db";
 import { dailyPattern, dateKey, planDoses, timeKey } from "./schedule.js";
 import { AMOUNT_UNITS } from "./format.js";
 import { CATEGORIES } from "./messages.js";
+import PhotoPicker from "./PhotoPicker.jsx";
 
 // The current time rounded up to the next 5 minutes, as HH:MM
 function nextFiveMinutes() {
@@ -31,6 +32,7 @@ export default function AddDrugForm({ onDrugAdded }) {
   const [unit, setUnit] = useState("tablet");
   const [instructions, setInstructions] = useState("");
   const [category, setCategory] = useState("");
+  const [photo, setPhoto] = useState("");
   const [times, setTimes] = useState(1);
   const [doseTimes, setDoseTimes] = useState(() => [nextFiveMinutes()]);
   const [duration, setDuration] = useState(1);
@@ -92,6 +94,7 @@ export default function AddDrugForm({ onDrugAdded }) {
         instructions: instructions.trim(),
         forName: forName.trim(),
         category,
+        photo,
       });
 
       setForName("");
@@ -101,6 +104,7 @@ export default function AddDrugForm({ onDrugAdded }) {
       setUnit("tablet");
       setInstructions("");
       setCategory("");
+      setPhoto("");
       setTimes(1);
       setDoseTimes([nextFiveMinutes()]);
       setDuration(1);
@@ -200,6 +204,8 @@ export default function AddDrugForm({ onDrugAdded }) {
           </option>
         ))}
       </select>
+
+      <PhotoPicker value={photo} onChange={setPhoto} />
 
       <label className="mb-2 block text-slate">Times per day</label>
       <input

@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import useNow from "./useNow.js";
 import WhyItMatters from "./WhyItMatters.jsx";
+import DrugPhoto from "./DrugPhoto.jsx";
 import { amountText, formatDate, formatWhen } from "./format.js";
 import { dateKey } from "./schedule.js";
 import { greeting, homeSummary, untilText } from "./home.js";
@@ -16,8 +17,9 @@ function Card({ accent, children }) {
 // The dose to look at first: what can be taken now, or what comes next
 function NextDose({ drugs, summary, now }) {
   const { open, next } = summary;
+  const drugOf = (dose) => drugs.find((drug) => drug.id === dose.drugId);
   const label = (dose) => {
-    const amount = amountText(drugs.find((drug) => drug.id === dose.drugId));
+    const amount = amountText(drugOf(dose));
     return amount ? `${dose.drugName}, ${amount}` : dose.drugName;
   };
 
@@ -26,13 +28,19 @@ function NextDose({ drugs, summary, now }) {
       <Card accent="border-orange">
         <h3 className="text-sm font-bold text-slate">Due now</h3>
         {open.slice(0, 3).map((dose) => (
-          <div key={`${dose.drugId}-${dose.date}-${dose.scheduledTime}`} className="mt-2">
-            <p className="text-lg font-bold text-slate">{label(dose)}</p>
-            <p className="text-sm text-slate">
-              {dose.state === "snoozed"
-                ? `Snoozed until ${formatWhen(dose.snoozeUntil, now)}`
-                : `Due ${formatWhen(dose.dueAt, now)}`}
-            </p>
+          <div
+            key={`${dose.drugId}-${dose.date}-${dose.scheduledTime}`}
+            className="mt-2 flex items-center gap-3"
+          >
+            <DrugPhoto drug={drugOf(dose)} className="h-14 w-14" />
+            <div>
+              <p className="text-lg font-bold text-slate">{label(dose)}</p>
+              <p className="text-sm text-slate">
+                {dose.state === "snoozed"
+                  ? `Snoozed until ${formatWhen(dose.snoozeUntil, now)}`
+                  : `Due ${formatWhen(dose.dueAt, now)}`}
+              </p>
+            </div>
           </div>
         ))}
         {open.length > 3 && (
@@ -47,11 +55,16 @@ function NextDose({ drugs, summary, now }) {
     return (
       <Card accent="border-teal">
         <h3 className="text-sm font-bold text-slate">Next dose</h3>
-        <p className="mt-2 text-lg font-bold text-slate">{label(next)}</p>
-        <p className="text-sm text-slate">
-          {formatWhen(next.dueAt, now)}
-          {until && ` (${until})`}
-        </p>
+        <div className="mt-2 flex items-center gap-3">
+          <DrugPhoto drug={drugOf(next)} className="h-14 w-14" />
+          <div>
+            <p className="text-lg font-bold text-slate">{label(next)}</p>
+            <p className="text-sm text-slate">
+              {formatWhen(next.dueAt, now)}
+              {until && ` (${until})`}
+            </p>
+          </div>
+        </div>
       </Card>
     );
   }

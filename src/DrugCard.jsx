@@ -2,6 +2,7 @@ import DoseCard from "./DoseCard.jsx";
 import { dailyPattern } from "./schedule.js";
 import { addedLabel, amountText, formatTime, formatWhen } from "./format.js";
 import { categoryMessage } from "./messages.js";
+import DrugPhoto from "./DrugPhoto.jsx";
 
 // One box per drug: its details on top, its doses underneath
 export default function DrugCard({ drug, doses, next, now, onMark }) {
@@ -15,15 +16,18 @@ export default function DrugCard({ drug, doses, next, now, onMark }) {
 
   return (
     <div className="mb-4 rounded-2xl border-l-4 border-teal bg-white p-4 shadow-sm">
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <h3 className="text-lg font-bold text-slate">{drug.name}</h3>
-          <p className="text-sm text-slate">{drug.dosage}</p>
-          {drug.forName && (
-            <p className="mt-1 inline-block rounded-full bg-mint px-3 py-1 text-xs font-semibold text-slate">
-              For {drug.forName}
-            </p>
-          )}
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="flex min-w-0 items-start gap-3">
+          <DrugPhoto drug={drug} className="h-14 w-14" />
+          <div className="min-w-0">
+            <h3 className="text-lg font-bold text-slate">{drug.name}</h3>
+            <p className="text-sm text-slate">{drug.dosage}</p>
+            {drug.forName && (
+              <p className="mt-1 inline-block rounded-full bg-mint px-3 py-1 text-xs font-semibold text-slate">
+                For {drug.forName}
+              </p>
+            )}
+          </div>
         </div>
         {todays.length > 0 && (
           <p className="text-sm font-semibold text-teal">
