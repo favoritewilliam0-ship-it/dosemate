@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { APP_NAME, DISCLAIMER } from "./format.js";
+import Help from "./Help.jsx";
 import {
   THEMES,
   TEXT_SIZES,
@@ -36,7 +37,7 @@ function Choice({ label, options, value, onChange }) {
   );
 }
 
-export default function Settings() {
+export default function Settings({ onShowTutorial }) {
   const [settings, setSettings] = useState(loadSettings);
 
   function change(key, value) {
@@ -72,6 +73,8 @@ export default function Settings() {
 
         <p className="mt-4 text-xs text-gray-500">These settings are saved on this phone.</p>
       </div>
+
+      <Help onShowTutorial={onShowTutorial} />
 
       <div className="mt-4 rounded-2xl bg-white p-6 shadow">
         <h3 className="font-bold text-slate">About {APP_NAME}</h3>

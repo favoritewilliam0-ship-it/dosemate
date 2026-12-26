@@ -8,6 +8,8 @@ import TodaySchedule from "./TodaySchedule";
 import History from "./History";
 import Reminders from "./DoseReminders";
 import Settings from "./Settings";
+import Tutorial from "./Tutorial";
+import { hasSeenTutorial, markTutorialSeen } from "./settings.js";
 
 const TABS = [
   { id: "today", label: "Today" },
@@ -22,6 +24,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState("today");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [showTutorial, setShowTutorial] = useState(() => !hasSeenTutorial());
 
   const loadData = useCallback(async () => {
     try {
@@ -65,6 +68,12 @@ export default function App() {
   async function handleDrugAdded() {
     await loadData();
     setActiveTab("today");
+  }
+
+  // Closing the tour, by Skip, Got it or Escape, means it has been seen
+  function closeTutorial() {
+    setShowTutorial(false);
+    markTutorialSeen();
   }
 
   return (
@@ -142,7 +151,7 @@ export default function App() {
 
             {/* Settings tab */}
             {activeTab === "settings" && (
-              <Settings />
+              <Settings onShowTutorial={() => setShowTutorial(true)} />
             )}
           </>
 
@@ -153,6 +162,8 @@ export default function App() {
       <footer className="mx-auto mt-8 max-w-3xl text-center text-xs text-slate">
         {DISCLAIMER}
       </footer>
+
+      {showTutorial && <Tutorial onClose={closeTutorial} />}
     </div>
   );
 }

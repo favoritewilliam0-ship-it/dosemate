@@ -49,6 +49,25 @@ export function resolveTheme(theme, phoneIsDark) {
   return theme === "dark" ? "dark" : "light";
 }
 
+// The first-time tour is shown once. This remembers that it was seen on this phone.
+const TUTORIAL_KEY = "dosemate-tutorial-seen";
+
+export function hasSeenTutorial() {
+  try {
+    return localStorage.getItem(TUTORIAL_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function markTutorialSeen() {
+  try {
+    localStorage.setItem(TUTORIAL_KEY, "1");
+  } catch {
+    // storage blocked: the tour just closes and shows again next visit
+  }
+}
+
 let current = DEFAULT_SETTINGS;
 let watching = false;
 
