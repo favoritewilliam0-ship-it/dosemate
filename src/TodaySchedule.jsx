@@ -1,9 +1,8 @@
 import { useMemo } from "react";
 import { todaysDoses, recentDoses, nextDose, doseKey } from "./schedule.js";
-import { latestLogs, doseState, adherenceStats } from "./adherence.js";
+import { latestLogs, doseState } from "./adherence.js";
 import useNow from "./useNow.js";
 import DrugCard from "./DrugCard.jsx";
-import WhyItMatters from "./WhyItMatters.jsx";
 
 export default function TodaySchedule({ drugs, doseLogs, onMark }) {
   const now = useNow();
@@ -42,8 +41,6 @@ export default function TodaySchedule({ drugs, doseLogs, onMark }) {
       .sort((a, b) => a.drug.name.localeCompare(b.drug.name));
   }, [drugs, doseLogs, now]);
 
-  const stats = useMemo(() => adherenceStats(drugs, doseLogs, now), [drugs, doseLogs, now]);
-
   if (cards.length === 0) {
     return (
       <div className="rounded-xl bg-white p-6 text-center shadow-sm">
@@ -61,7 +58,6 @@ export default function TodaySchedule({ drugs, doseLogs, onMark }) {
 
   return (
     <section>
-      <WhyItMatters stats={stats} now={now} />
       <h2 className="mb-4 text-xl font-bold text-slate">Today's schedule</h2>
 
       {cards.map((card) => (
