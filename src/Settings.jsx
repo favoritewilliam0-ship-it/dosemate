@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { APP_NAME, DISCLAIMER } from "./format.js";
 import Help from "./Help.jsx";
+import Account from "./Account.jsx";
 import {
   THEMES,
   TEXT_SIZES,
@@ -37,7 +38,7 @@ function Choice({ label, options, value, onChange }) {
   );
 }
 
-export default function Settings({ onShowTutorial }) {
+export default function Settings({ onShowTutorial, onAccountChange }) {
   const [settings, setSettings] = useState(loadSettings);
 
   function change(key, value) {
@@ -50,6 +51,8 @@ export default function Settings({ onShowTutorial }) {
   return (
     <section>
       <h2 className="mb-4 text-xl font-bold text-slate">Settings</h2>
+
+      <Account onChanged={onAccountChange} />
 
       <div className="rounded-2xl bg-white p-6 shadow">
         <Choice

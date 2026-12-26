@@ -50,7 +50,7 @@ export const FAQ = [
   },
   {
     q: "Where is my information saved?",
-    a: "Your drugs and doses are saved online and linked to this browser on this phone. If you clear your browser data or use another phone, you will not see them. Accounts are not available yet.",
+    a: "Your drugs and doses are saved online. As a guest they are linked to this browser on this phone: if you clear your browser data or use another phone, you will not see them. Create a free account in Settings to keep them safe and open them on any phone.",
   },
   {
     q: "The name of my medicine is not written on the pack. What do I do?",

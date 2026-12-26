@@ -139,7 +139,7 @@ export default function App() {
 
             {/* Settings tab */}
             {activeTab === "settings" && (
-              <Settings onShowTutorial={() => setShowTutorial(true)} />
+              <Settings onShowTutorial={() => setShowTutorial(true)} onAccountChange={loadData} />
             )}
           </>
 
