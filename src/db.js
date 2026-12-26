@@ -1,5 +1,6 @@
 import { collection, addDoc, getDocs, query, where, serverTimestamp } from "firebase/firestore";
 import { db, ensureSignedIn } from "./firebase";
+import { isPhotoData } from "./photo.js";
 
 const STATUSES = ["taken", "missed", "snoozed"];
 
@@ -14,7 +15,7 @@ export function todayKey() {
 // doseTimes is the list of times of day the drug is taken, for example ["20:00", "02:00"].
 // The first one is the first dose. startDate is the day the first dose is taken.
 // amountValue and amountUnit say how much to take each time (2 tablets, 5 mL).
-// instructions, forName and category (the kind of medicine) are optional. Optional fields are only saved when filled in,
+// instructions, forName, category (the kind of medicine) and photo (a small JPEG, see photo.js) are optional. Optional fields are only saved when filled in,
 // because Firestore does not accept undefined values.
 export async function addDrug({
   name,
@@ -27,6 +28,7 @@ export async function addDrug({
   instructions,
   forName,
   category,
+  photo,
 }) {
   const user = await ensureSignedIn();
   return addDoc(collection(db, "drugs"), {
@@ -41,6 +43,7 @@ export async function addDrug({
     ...(instructions ? { instructions } : {}),
     ...(forName ? { forName } : {}),
     ...(category ? { category } : {}),
+    ...(isPhotoData(photo) ? { photo } : {}),
     createdAt: serverTimestamp(),
   });
 }
