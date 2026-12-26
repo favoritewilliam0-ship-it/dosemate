@@ -1,7 +1,7 @@
 import DoseCard from "./DoseCard.jsx";
 import { dailyPattern } from "./schedule.js";
 import { addedLabel, amountText, formatTime, formatWhen } from "./format.js";
-import { categoryMessage } from "./messages.js";
+import { drugMessage } from "./messages.js";
 import DrugPhoto from "./DrugPhoto.jsx";
 
 // One box per drug: its details on top, its doses underneath
@@ -12,7 +12,7 @@ export default function DrugCard({ drug, doses, next, now, onMark }) {
   const percent = todays.length === 0 ? 0 : Math.round((taken / todays.length) * 100);
   const days = Number(drug.durationDays);
   const amount = amountText(drug);
-  const why = categoryMessage(drug);
+  const why = drugMessage(drug);
 
   return (
     <div className="mb-4 rounded-2xl border-l-4 border-teal bg-white p-4 shadow-sm">
@@ -21,7 +21,8 @@ export default function DrugCard({ drug, doses, next, now, onMark }) {
           <DrugPhoto drug={drug} className="h-14 w-14" />
           <div className="min-w-0">
             <h3 className="text-lg font-bold text-slate">{drug.name}</h3>
-            <p className="text-sm text-slate">{drug.dosage}</p>
+            {drug.dosage && <p className="text-sm text-slate">{drug.dosage}</p>}
+            {drug.purpose && <p className="text-sm text-slate">Taken for: {drug.purpose}</p>}
             {drug.forName && (
               <p className="mt-1 inline-block rounded-full bg-mint px-3 py-1 text-xs font-semibold text-slate">
                 For {drug.forName}
@@ -43,7 +44,9 @@ export default function DrugCard({ drug, doses, next, now, onMark }) {
       )}
 
       {drug.instructions && (
-        <p className="mt-2 text-sm font-semibold text-slate">{drug.instructions}</p>
+        <p className="mt-2 text-sm text-slate">
+          <span className="font-semibold">Doctor's or pharmacist's instructions:</span> {drug.instructions}
+        </p>
       )}
 
       {why && (
@@ -53,7 +56,8 @@ export default function DrugCard({ drug, doses, next, now, onMark }) {
         </details>
       )}
 
-      <p className="mt-2 text-xs text-gray-500">Added {addedLabel(drug)}</p>
+      {drug.source && <p className="mt-2 text-xs text-gray-500">From: {drug.source}</p>}
+      <p className={`${drug.source ? "" : "mt-2 "}text-xs text-gray-500`}>Added {addedLabel(drug)}</p>
       <p className="text-xs text-gray-500">
         Doses at {dailyPattern(drug).map(formatTime).join(", ")} for {days} day
         {days === 1 ? "" : "s"}

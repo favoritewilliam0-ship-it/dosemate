@@ -11,7 +11,7 @@ export const TUTORIAL_STEPS = [
   },
   {
     title: "Add your medicine",
-    text: "Open the Add Drug tab. Type the name of the drug, how much to take each time, how many times a day and for how many days. Set the time of each dose to match your prescription.",
+    text: "Open the Add Drug tab. Type the name of the drug, how much to take each time, how many times a day and for how many days. Set the time of each dose to match your prescription. Don't know the name? Describe the medicine and add a photo.",
   },
   {
     title: "Taken, Snooze or Missed",
@@ -51,6 +51,10 @@ export const FAQ = [
   {
     q: "Where is my information saved?",
     a: "Your drugs and doses are saved online and linked to this browser on this phone. If you clear your browser data or use another phone, you will not see them. Accounts are not available yet.",
+  },
+  {
+    q: "The name of my medicine is not written on the pack. What do I do?",
+    a: "Ask the pharmacist or doctor to write the name, the strength and how to take it on the pack, and to check it with you. Until then, describe how it looks (colour, shape, marks) in the name box, add a photo, and write where you got it. Never take a medicine you cannot identify without asking a pharmacist or doctor first.",
   },
   {
     q: `Can ${APP_NAME} replace my doctor's advice?`,

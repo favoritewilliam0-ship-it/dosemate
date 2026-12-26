@@ -87,7 +87,7 @@ function DrugHistory({ drug, rows, stats, now }) {
       <div className="flex items-start justify-between gap-2">
         <div>
           <h3 className="text-lg font-bold text-slate">{drug.name}</h3>
-          <p className="text-sm text-slate">{drug.dosage}</p>
+          {drug.dosage && <p className="text-sm text-slate">{drug.dosage}</p>}
           {drug.forName && (
             <p className="mt-1 inline-block rounded-full bg-mint px-3 py-1 text-xs font-semibold text-slate">
               For {drug.forName}

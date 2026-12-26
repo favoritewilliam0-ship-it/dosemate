@@ -48,6 +48,16 @@ export function categoryMessage(drug) {
   return CATEGORY_MESSAGES[drug?.category] || "";
 }
 
+// For a drug whose illness the user typed in (no kind chosen): the same general advice for every illness
+export const GENERAL_DRUG_MESSAGE =
+  "Take it at the times and in the amount your doctor or pharmacist told you, for the whole course. Don't stop or change it unless they tell you to.";
+
+// What the "Why this matters" box of one drug says: its kind's message, or the general advice
+// when the user typed an illness, or nothing
+export function drugMessage(drug) {
+  return categoryMessage(drug) || (drug?.purpose ? GENERAL_DRUG_MESSAGE : "");
+}
+
 // A short, kind line built from the user's own numbers (see adherenceStats)
 export function moraleLine({ due, taken, percent }) {
   if (!due) return "Your progress will show here once your first dose is due.";

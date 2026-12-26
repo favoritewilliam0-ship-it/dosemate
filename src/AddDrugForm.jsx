@@ -32,6 +32,8 @@ export default function AddDrugForm({ onDrugAdded }) {
   const [unit, setUnit] = useState("tablet");
   const [instructions, setInstructions] = useState("");
   const [category, setCategory] = useState("");
+  const [purpose, setPurpose] = useState("");
+  const [source, setSource] = useState("");
   const [photo, setPhoto] = useState("");
   const [times, setTimes] = useState(1);
   const [doseTimes, setDoseTimes] = useState(() => [nextFiveMinutes()]);
@@ -95,6 +97,8 @@ export default function AddDrugForm({ onDrugAdded }) {
         forName: forName.trim(),
         category,
         photo,
+        purpose: purpose.trim(),
+        source: source.trim(),
       });
 
       setForName("");
@@ -104,6 +108,8 @@ export default function AddDrugForm({ onDrugAdded }) {
       setUnit("tablet");
       setInstructions("");
       setCategory("");
+      setPurpose("");
+      setSource("");
       setPhoto("");
       setTimes(1);
       setDoseTimes([nextFiveMinutes()]);
@@ -136,19 +142,22 @@ export default function AddDrugForm({ onDrugAdded }) {
       />
 
       <input
-        className="mb-3 w-full rounded-lg border p-3"
-        placeholder="Drug name"
+        className="mb-1 w-full rounded-lg border p-3"
+        placeholder="Drug name (or what it looks like)"
         value={name}
         onChange={(e) => setName(e.target.value)}
         required
       />
+      <p className="mb-3 text-xs text-gray-600">
+        Name not written on the pack? Describe the medicine, for example "white round tablets", and
+        add a photo below. Ask your pharmacist or doctor to write the name down and check it with you.
+      </p>
 
       <input
         className="mb-3 w-full rounded-lg border p-3"
-        placeholder="Dosage (e.g. 500 mg)"
+        placeholder="Strength, if you know it (e.g. 500 mg)"
         value={dosage}
         onChange={(e) => setDosage(e.target.value)}
-        required
       />
 
       <label className="mb-2 block text-slate" htmlFor="amount">
@@ -181,10 +190,15 @@ export default function AddDrugForm({ onDrugAdded }) {
         </select>
       </div>
 
-      <input
+      <label className="mb-2 block text-slate" htmlFor="instructions">
+        Doctor's or pharmacist's instructions (optional)
+      </label>
+      <textarea
+        id="instructions"
+        rows={2}
+        maxLength={300}
         className="mb-3 w-full rounded-lg border p-3"
-        placeholder="Instructions (optional, e.g. after food)"
-        maxLength={100}
+        placeholder="e.g. after food"
         value={instructions}
         onChange={(e) => setInstructions(e.target.value)}
       />
@@ -205,7 +219,31 @@ export default function AddDrugForm({ onDrugAdded }) {
         ))}
       </select>
 
+      <label className="mb-2 block text-slate" htmlFor="purpose">
+        Or type the illness (optional)
+      </label>
+      <input
+        id="purpose"
+        className="mb-3 w-full rounded-lg border p-3"
+        placeholder="e.g. typhoid"
+        maxLength={60}
+        value={purpose}
+        onChange={(e) => setPurpose(e.target.value)}
+      />
+
       <PhotoPicker value={photo} onChange={setPhoto} />
+
+      <label className="mb-2 block text-slate" htmlFor="source">
+        Where did you get it? (optional)
+      </label>
+      <input
+        id="source"
+        className="mb-3 w-full rounded-lg border p-3"
+        placeholder="e.g. General Hospital pharmacy"
+        maxLength={60}
+        value={source}
+        onChange={(e) => setSource(e.target.value)}
+      />
 
       <label className="mb-2 block text-slate">Times per day</label>
       <input

@@ -1,9 +1,12 @@
 import { useRef, useState } from "react";
 import { shrinkPhoto } from "./photo.js";
 
-// "Take or choose a photo" for the Add medication form. value is the small JPEG (or "").
+// "Take a photo" and "Choose from gallery" for the Add medication form. value is the small JPEG (or "").
+// Two buttons, because many phones only show saved photos when the file chooser opens
+// without the camera. The camera input opens the camera straight away.
 export default function PhotoPicker({ value, onChange }) {
-  const input = useRef(null);
+  const gallery = useRef(null);
+  const camera = useRef(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -26,13 +29,23 @@ export default function PhotoPicker({ value, onChange }) {
     <div className="mb-3">
       <p className="mb-2 text-slate">Photo of the medicine (optional)</p>
       <input
-        ref={input}
+        ref={gallery}
         id="photo"
         type="file"
         accept="image/*"
         className="hidden"
         onChange={chosen}
-        aria-label="Photo file"
+        aria-label="Photo from gallery"
+      />
+      <input
+        ref={camera}
+        id="photo-camera"
+        type="file"
+        accept="image/*"
+        capture="environment"
+        className="hidden"
+        onChange={chosen}
+        aria-label="Photo from camera"
       />
       <div className="flex items-center gap-3">
         {value && (
@@ -42,11 +55,20 @@ export default function PhotoPicker({ value, onChange }) {
           <button
             type="button"
             disabled={busy}
-            onClick={() => input.current?.click()}
+            onClick={() => camera.current?.click()}
             className="rounded-lg border border-teal bg-white px-4 py-3 font-semibold text-teal disabled:opacity-50"
           >
-            {busy ? "Preparing photo..." : value ? "Change photo" : "Take or choose a photo"}
+            Take a photo
           </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => gallery.current?.click()}
+            className="rounded-lg border border-teal bg-white px-4 py-3 font-semibold text-teal disabled:opacity-50"
+          >
+            Choose from gallery
+          </button>
+          {busy && <p className="text-sm text-slate">Preparing photo...</p>}
           {value && !busy && (
             <button type="button" onClick={() => onChange("")} className="text-sm font-semibold text-teal">
               Remove photo

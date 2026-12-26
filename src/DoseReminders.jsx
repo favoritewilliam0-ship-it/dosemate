@@ -71,7 +71,7 @@ export default function Reminders({ drugs, doseLogs }) {
         notifiedRef.current.add(key);
         const time = formatTime(dose.scheduledTime);
         const amount = amountText(currentDrugs.find((d) => d.id === dose.drugId));
-        const drugText = `${dose.drugName} ${dose.dosage}`;
+        const drugText = [dose.drugName, dose.dosage].filter(Boolean).join(" ");
         const what = amount ? `${amount} of ${drugText}` : drugText;
         const message =
           kind === "snooze"
