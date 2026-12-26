@@ -8,20 +8,15 @@ import TodaySchedule from "./TodaySchedule";
 import History from "./History";
 import Reminders from "./DoseReminders";
 import Settings from "./Settings";
+import Home from "./Home";
+import BottomNav from "./BottomNav";
 import Tutorial from "./Tutorial";
 import { hasSeenTutorial, markTutorialSeen } from "./settings.js";
-
-const TABS = [
-  { id: "today", label: "Today" },
-  { id: "add", label: "Add Drug" },
-  { id: "history", label: "History" },
-  { id: "settings", label: "Settings" },
-];
 
 export default function App() {
   const [drugs, setDrugs] = useState([]);
   const [doseLogs, setDoseLogs] = useState([]);
-  const [activeTab, setActiveTab] = useState("today");
+  const [activeTab, setActiveTab] = useState("home");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showTutorial, setShowTutorial] = useState(() => !hasSeenTutorial());
@@ -64,10 +59,16 @@ export default function App() {
     }
   }
 
+  // Every screen opens at its top, like a new page
+  function goTo(tab) {
+    setActiveTab(tab);
+    window.scrollTo(0, 0);
+  }
+
   // After saving a drug, reload and show its doses on the Today tab
   async function handleDrugAdded() {
     await loadData();
-    setActiveTab("today");
+    goTo("today");
   }
 
   // Closing the tour, by Skip, Got it or Escape, means it has been seen
@@ -77,7 +78,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-offwhite p-6">
+    <div className="min-h-screen bg-offwhite p-6 pb-32">
 
       {/* Header */}
       <header className="mx-auto mb-6 max-w-3xl">
@@ -102,24 +103,6 @@ export default function App() {
           </div>
         )}
 
-        {/* Navigation tabs */}
-        <div className="mb-6 flex flex-wrap gap-2">
-          {TABS.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              aria-current={activeTab === tab.id ? "page" : undefined}
-              className={`min-w-[4.5rem] flex-1 rounded-lg px-2 py-3 text-center text-sm font-semibold whitespace-nowrap ${
-                activeTab === tab.id
-                  ? "bg-teal text-white"
-                  : "bg-white text-slate"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
         {/* Loading state */}
         {loading ? (
           <div className="rounded-xl bg-white p-6 text-center">
@@ -128,6 +111,11 @@ export default function App() {
         ) : (
 
           <>
+            {/* Home tab */}
+            {activeTab === "home" && (
+              <Home drugs={drugs} doseLogs={doseLogs} onGo={goTo} />
+            )}
+
             {/* Today tab */}
             {activeTab === "today" && (
               <TodaySchedule
@@ -162,6 +150,8 @@ export default function App() {
       <footer className="mx-auto mt-8 max-w-3xl text-center text-xs text-slate">
         {DISCLAIMER}
       </footer>
+
+      <BottomNav active={activeTab} onChange={goTo} />
 
       {showTutorial && <Tutorial onClose={closeTutorial} />}
     </div>
