@@ -6,10 +6,19 @@ import {
   signInAccount,
   signOutAccount,
   resetPassword,
+  continueWithGoogle,
 } from "./account.js";
 
 const BUTTON = "rounded-lg border border-teal bg-white px-4 py-3 font-semibold text-teal disabled:opacity-50";
 const PRIMARY = "rounded-lg bg-teal px-4 py-3 font-semibold text-white disabled:opacity-50";
+
+function GoogleButton({ onClick, busy, className }) {
+  return (
+    <button type="button" disabled={busy} onClick={onClick} className={className}>
+      Continue with Google
+    </button>
+  );
+}
 
 // The "Your account" card at the top of Settings
 export default function Account({ onChanged }) {
@@ -34,11 +43,11 @@ export default function Account({ onChanged }) {
     setBusy(true);
     setError("");
     try {
-      await action();
+      const result = await action();
       refresh();
       setPassword("");
       setShow(false);
-      done();
+      done(result);
     } catch (err) {
       setError(friendlyAuthError(err));
     } finally {
@@ -80,6 +89,23 @@ export default function Account({ onChanged }) {
     );
   }
 
+  // A guest's own user is linked to the Google account, so nothing already saved is lost.
+  // If that Google account already has medicines saved here, it is opened instead.
+  function google() {
+    run(
+      () => continueWithGoogle(),
+      (result) => {
+        setMode("home");
+        if (result === "linked") {
+          setNotice("Signed in with Google. Your medicines are now saved to your account.");
+        } else {
+          setNotice("Signed in with Google. You are now seeing the medicines saved in this account. Medicines you added as a guest in this browser were not moved.");
+          onChanged?.();
+        }
+      }
+    );
+  }
+
   function confirmSignOut() {
     run(
       () => signOutAccount(),
@@ -108,7 +134,8 @@ export default function Account({ onChanged }) {
                 clear your browser data or change phone, you will not see them again.
               </p>
               <div className="mt-3 flex flex-col items-start gap-2">
-                <button type="button" onClick={() => go("create")} className={PRIMARY}>
+                <GoogleButton onClick={google} busy={busy} className={PRIMARY} />
+                <button type="button" onClick={() => go("create")} className={BUTTON}>
                   Create a free account
                 </button>
                 <button type="button" onClick={() => go("signin")} className={BUTTON}>
@@ -119,7 +146,7 @@ export default function Account({ onChanged }) {
           ) : (
             <>
               <p className="mt-2 text-sm text-slate">
-                Signed in as <span className="font-semibold">{account.email}</span>. Your medicines and
+                Signed in{account.google ? " with Google" : ""} as <span className="break-all font-semibold">{account.email}</span>. Your medicines and
                 history are saved to this account.
               </p>
               <button type="button" onClick={() => go("signout")} className={`${BUTTON} mt-3`}>
@@ -153,6 +180,13 @@ export default function Account({ onChanged }) {
             {mode === "signin" && "Sign in to see the medicines saved in your account. Medicines you added as a guest in this browser will not be moved into it."}
             {mode === "reset" && "Type your email and we will send you a link to choose a new password."}
           </p>
+
+          {mode !== "reset" && (
+            <>
+              <GoogleButton onClick={google} busy={busy} className={`${BUTTON} w-full`} />
+              <p className="my-3 text-center text-sm text-slate">or use your email</p>
+            </>
+          )}
 
           <label className="mb-2 block text-slate" htmlFor="account-email">
             Email
@@ -217,6 +251,12 @@ export default function Account({ onChanged }) {
             </button>
           )}
         </form>
+      )}
+
+      {error && !form && (
+        <p role="alert" className="mt-3 text-sm text-red-600">
+          {error}
+        </p>
       )}
 
       {notice && (

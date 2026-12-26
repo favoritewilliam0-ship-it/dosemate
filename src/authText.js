@@ -36,7 +36,20 @@ export function friendlyAuthError(err) {
     case "auth/network-request-failed":
       return "No internet connection. Check your network and try again.";
     case "auth/operation-not-allowed":
-      return "Email sign-in is not turned on for this app yet.";
+      return "This way of signing in is not turned on for this app yet.";
+    case "auth/popup-closed-by-user":
+    case "auth/cancelled-popup-request":
+    case "auth/user-cancelled":
+      return ""; // the person changed their mind: nothing to report
+    case "auth/popup-blocked":
+      return "The Google window was blocked. Allow pop-ups for this site, then try again.";
+    case "auth/unauthorized-domain":
+      return "Google sign-in is not allowed on this website address yet.";
+    case "auth/account-exists-with-different-credential":
+      return "This email already has an account with a password. Sign in with your email and password instead.";
+    case "auth/operation-not-supported-in-this-environment":
+    case "auth/web-storage-unsupported":
+      return "Google sign-in does not work in this browser. Open the app in Chrome and try again.";
     case "auth/user-disabled":
       return "This account has been disabled.";
     default:

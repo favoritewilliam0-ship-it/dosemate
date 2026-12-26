@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   EmailAuthProvider,
+  GoogleAuthProvider,
   linkWithCredential,
+  linkWithPopup,
+  signInWithCredential,
   signInWithEmailAndPassword,
   signOut,
   sendPasswordResetEmail,
@@ -15,7 +18,8 @@ import { auth, ensureSignedIn } from "./firebase";
 
 // What the Settings screen needs to know about the person using the app
 function describe(user) {
-  return { guest: !user || user.isAnonymous, email: user?.email ?? "" };
+  const google = Boolean(user?.providerData?.some((p) => p.providerId === "google.com"));
+  return { guest: !user || user.isAnonymous, email: user?.email ?? "", google };
 }
 
 // Who is using the app now: null until known, then { guest, email }.
@@ -31,6 +35,23 @@ export async function createAccount(email, password) {
   const user = auth.currentUser ?? (await ensureSignedIn());
   if (!user.isAnonymous) throw Object.assign(new Error("Already has an account"), { code: "auth/credential-already-in-use" });
   await linkWithCredential(user, EmailAuthProvider.credential(email.trim(), password));
+}
+
+// "Continue with Google". Returns "linked" (the guest's medicines now belong to that Google account)
+// or "switched" (that Google account already had an account here, so it was opened instead).
+export async function continueWithGoogle() {
+  const user = auth.currentUser ?? (await ensureSignedIn());
+  try {
+    await linkWithPopup(user, new GoogleAuthProvider());
+    return "linked";
+  } catch (err) {
+    // the email of that Google account already has an account with a password
+    if (err?.code === "auth/email-already-in-use") throw Object.assign(err, { code: "auth/account-exists-with-different-credential" });
+    const credential = err?.code === "auth/credential-already-in-use" ? GoogleAuthProvider.credentialFromError(err) : null;
+    if (!credential) throw err;
+    await signInWithCredential(auth, credential);
+    return "switched";
+  }
 }
 
 export function signInAccount(email, password) {
